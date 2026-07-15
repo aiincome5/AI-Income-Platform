@@ -1,0 +1,137 @@
+// 残土BANK OKINAWA - データベーススキーマ
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum SoilType {
+  AKATSUCHI // 赤土
+  MASATSUCHI // 真砂土
+  NENDO // 粘土
+  ISHIMAJIRI // 石混じり
+  OTHER // その他
+}
+
+enum ListingStatus {
+  OPEN // 募集中
+  IN_PROGRESS // 商談中
+  CLOSED // 成約済み
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  companyName  String?
+  phone        String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  listings      Listing[]
+  favorites     Favorite[]
+  reports       Report[]
+  sentMessages  Message[]      @relation("SentMessages")
+  chatRoomsAsA  ChatRoom[]     @relation("PosterRooms")
+  chatRoomsAsB  ChatRoom[]     @relation("RequesterRooms")
+}
+
+model Listing {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  address     String
+  lat         Float?
+  lng         Float?
+  municipality String?
+  quantity    Float
+  soilType    SoilType
+  memo        String?
+  deadline    DateTime?
+  status      ListingStatus @default(OPEN)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  photos    Photo[]
+  favorites Favorite[]
+  reports   Report[]
+  chatRooms ChatRoom[]
+
+  @@index([municipality])
+  @@index([soilType])
+  @@index([createdAt])
+}
+
+model Photo {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  url       String
+  order     Int     @default(0)
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, listingId])
+}
+
+model ChatRoom {
+  id          String   @id @default(cuid())
+  listingId   String
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  posterId    String
+  poster      User     @relation("PosterRooms", fields: [posterId], references: [id], onDelete: Cascade)
+  requesterId String
+  requester   User     @relation("RequesterRooms", fields: [requesterId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  messages Message[]
+
+  @@unique([listingId, requesterId])
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  chatRoomId String
+  chatRoom   ChatRoom @relation(fields: [chatRoomId], references: [id], onDelete: Cascade)
+  senderId   String
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  content    String?
+  imageUrl   String?
+  createdAt  DateTime @default(now())
+
+  @@index([chatRoomId, createdAt])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter  User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  category  String
+  message   String
+  createdAt DateTime @default(now())
+}

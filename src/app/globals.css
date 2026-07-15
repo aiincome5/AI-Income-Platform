@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #1a2233;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-noto-sans-jp);
+
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ebff;
+  --color-brand-200: #b7d9ff;
+  --color-brand-300: #85bfff;
+  --color-brand-400: #4c9dff;
+  --color-brand-500: #1f7aff;
+  --color-brand-600: #0f63e6;
+  --color-brand-700: #0d4fb8;
+  --color-brand-800: #0f4293;
+  --color-brand-900: #123a78;
+
+  --color-accent-50: #fff5ea;
+  --color-accent-100: #ffe6c7;
+  --color-accent-200: #ffcb8f;
+  --color-accent-300: #ffab52;
+  --color-accent-400: #ff9026;
+  --color-accent-500: #f97709;
+  --color-accent-600: #e05d02;
+  --color-accent-700: #ba4705;
+  --color-accent-800: #94390a;
+  --color-accent-900: #78300c;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
