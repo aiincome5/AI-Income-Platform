@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth";
+import { uploadFile } from "@/lib/storage";
 
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -31,9 +30,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const uploadDir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(uploadDir, { recursive: true });
-
   const urls: string[] = [];
   for (const file of files) {
     const ext = ALLOWED_TYPES[file.type];
@@ -52,8 +48,8 @@ export async function POST(req: NextRequest) {
 
     const filename = `${randomUUID()}.${ext}`;
     const buffer = Buffer.from(await file.arrayBuffer());
-    await writeFile(path.join(uploadDir, filename), buffer);
-    urls.push(`/uploads/${filename}`);
+    const url = await uploadFile(filename, buffer, file.type);
+    urls.push(url);
   }
 
   return NextResponse.json({ urls });
